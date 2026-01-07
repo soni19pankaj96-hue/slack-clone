@@ -194,27 +194,51 @@ export class MessagesGateway
   }
 
   private async setupRedisSubscriptions() {
-    // Subscribe to Redis message events using pattern subscription
-    // This allows receiving messages from any channel channel:*
-    const subscriber = this.redisService.getSubscriber();
-    
-    subscriber.psubscribe('channel:*');
-    
-    subscriber.on('pmessage', (pattern: string, channel: string, message: string) => {
-      try {
-        const eventData = JSON.parse(message);
-        // Extract channelId from Redis channel name (format: channel:uuid)
-        const channelId = channel.replace('channel:', '');
-        
-        // Broadcast to all clients in the Socket.IO room for this channel
-        this.server.to(`channel:${channelId}`).emit(eventData.event, eventData.data);
-        
-        this.logger.debug(`Broadcasted ${eventData.event} to channel ${channelId}`);
-      } catch (error) {
-        this.logger.error(`Error handling Redis message: ${error.message}`);
+    try {
+      // Subscribe to Redis message events using pattern subscription
+      // This allows receiving messages from any channel channel:*
+      const subscriber = this.redisService.getSubscriber();
+      
+      if (!subscriber) {
+        this.logger.warn('Redis subscriber not available - running without pub/sub');
+        return;
       }
-    });
-    
-    this.logger.log('Redis pub/sub subscriptions initialized');
+
+      // Wait for subscriber to be ready
+      if (subscriber.status !== 'ready') {
+        subscriber.on('ready', () => {
+          this.initializeSubscription(subscriber);
+        });
+      } else {
+        this.initializeSubscription(subscriber);
+      }
+    } catch (error) {
+      this.logger.warn(`Redis subscription setup failed: ${error.message}`);
+    }
+  }
+
+  private initializeSubscription(subscriber: any) {
+    try {
+      subscriber.psubscribe('channel:*');
+      
+      subscriber.on('pmessage', (pattern: string, channel: string, message: string) => {
+        try {
+          const eventData = JSON.parse(message);
+          // Extract channelId from Redis channel name (format: channel:uuid)
+          const channelId = channel.replace('channel:', '');
+          
+          // Broadcast to all clients in the Socket.IO room for this channel
+          this.server.to(`channel:${channelId}`).emit(eventData.event, eventData.data);
+          
+          this.logger.debug(`Broadcasted ${eventData.event} to channel ${channelId}`);
+        } catch (error) {
+          this.logger.error(`Error handling Redis message: ${error.message}`);
+        }
+      });
+      
+      this.logger.log('Redis pub/sub subscriptions initialized');
+    } catch (error) {
+      this.logger.warn(`Failed to initialize Redis subscription: ${error.message}`);
+    }
   }
 }
