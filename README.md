@@ -5,7 +5,7 @@ A production-ready, real-time messaging backend built with NestJS, PostgreSQL, S
 ## 🚀 Tech Stack
 
 - **Framework**: NestJS 10.x
-- **Language**: TypeScript
+- **Language**: JavaScript (Node.js)
 - **Database**: PostgreSQL 15
 - **Cache/Pub-Sub**: Redis 7
 - **WebSocket**: Socket.IO
@@ -40,7 +40,7 @@ A production-ready, real-time messaging backend built with NestJS, PostgreSQL, S
 
 ```
 slack-clone/
-├── src/
+├── src/                   # Backend source code (JavaScript)
 │   ├── auth/              # Authentication module (JWT)
 │   ├── users/             # User management
 │   ├── workspaces/        # Workspace management
@@ -48,11 +48,17 @@ slack-clone/
 │   ├── messages/          # Messaging module with WebSocket gateway
 │   ├── redis/             # Redis service for pub/sub
 │   ├── config/            # Configuration files
-│   ├── app.module.ts      # Root module
-│   └── main.ts            # Application entry point
+│   ├── app.module.js      # Root module
+│   └── main.js            # Application entry point
+├── frontend/              # Frontend React application
+│   ├── src/
+│   │   ├── components/    # React components
+│   │   └── services/      # API integration
+│   └── package.json
 ├── docker-compose.yml     # Docker orchestration
 ├── Dockerfile             # Application container
 ├── DESIGN.md              # Architecture and design decisions
+├── DEMO_GUIDE.md          # Demo recording guide
 └── README.md              # This file
 ```
 
@@ -63,6 +69,30 @@ slack-clone/
 - Node.js 20+ and npm
 - Docker and Docker Compose (recommended)
 - OR PostgreSQL 15+ and Redis 7+ installed locally
+
+### Quick Start (Full Stack)
+
+1. **Start Backend:**
+   ```bash
+   # Install dependencies
+   npm install
+   
+   # Start backend server
+   npm start
+   # Backend runs on http://localhost:3000
+   ```
+
+2. **Start Frontend:**
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   # Frontend runs on http://localhost:5173
+   ```
+
+3. **Open Browser:**
+   - Frontend UI: http://localhost:5173
+   - Backend API Docs: http://localhost:3000/api
 
 ### Option 1: Docker Compose (Recommended)
 
